@@ -1,0 +1,6 @@
+{
+  "name": "Ishqify: India's First AI Dating App",
+  "description": "India's First AI powered dating app. Connect through shared values and personality insights with Ishqify.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}

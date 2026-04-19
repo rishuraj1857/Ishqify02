@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Georgia", serif;
+  
+  --color-bg: #FFFFFF;
+  --color-primary: #E91E63;
+  --color-secondary: #FF9800;
+  --color-accent: #9C27B0;
+  --color-text: #1A0B2E;
+  --color-muted: #64748B;
+  --color-card: #FFFFFF;
+  --color-border: #F1F5F9;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-text font-sans;
+  }
+  
+  h1, h2, h3, h4, .serif-title {
+    @apply font-serif;
+  }
+}
+
+.glass {
+  @apply bg-card border-b border-border;
+}
+
+.card {
+  @apply bg-card rounded-xl border border-border p-5 shadow-sm;
+}
+
+.btn-primary {
+  @apply bg-primary text-white px-6 py-3 rounded-lg font-bold transition-all hover:opacity-90 active:scale-95;
+}
+
+.btn-secondary {
+  @apply bg-secondary text-white px-6 py-3 rounded-lg font-bold transition-all hover:opacity-90 active:scale-95;
+}
+
+.pill {
+  @apply px-4 py-2 rounded-full border border-border text-sm cursor-pointer transition-all;
+}
+
+.pill-active {
+  @apply bg-primary text-white border-primary;
+}
+
+.tag {
+  @apply inline-block px-2.5 py-1 rounded bg-[#FDF2E9] border border-[#FAD7A0] text-xs text-[#A04000] m-0.5;
+}
+
+.red-flag-monitor {
+  @apply flex items-center gap-2.5 p-2.5 bg-[#E8F8F5] rounded-lg border border-[#A3E4D7] text-[#148F77] text-sm;
+}
+
+.match-circle {
+  @apply w-32 h-32 rounded-full border-4 border-accent flex flex-col items-center justify-center text-center mx-auto;
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
+}
+

@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required)
+    //   - name: string (required, 1-50 chars)
+    //   - age: number (required, 18-100)
+    //   - gender: string (required, male/female/other)
+    //   - location: string
+    //   - geo: map {lat: number, lng: number}
+    //   - bio: string (max 500 chars)
+    //   - valuesScale: number (1-10)
+    //   - answers: map
+    //   - dreams: string
+    //   - lifestyle: string
+    //   - familyValues: string
+    //   - sentiment: string
+    //   - photoUrl: string
+    //   - photos: list
+    //   - createdAt: timestamp
+    //
+    // Collection: chats/{chatId}/messages
+    // Document ID: {messageId}
+    // Fields:
+    //   - senderId: string (required)
+    //   - receiverId: string (required)
+    //   - text: string (required, 1-1000 chars)
+    //   - timestamp: timestamp (required)
+    //   - chatId: string (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUser(data) {
+      return (data.get('uid', data.get('id', '')) == request.auth.uid) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.age is number && data.age >= 18 && data.age <= 100 &&
+             data.gender in ['male', 'female', 'other'] &&
+             (!('photos' in data) || data.photos is list) &&
+             (!('isOnline' in data) || data.isOnline is bool) &&
+             (!('verificationStatus' in data) || data.verificationStatus in ['none', 'pending', 'verified', 'rejected']) &&
+             (!('blockedUsers' in data) || data.blockedUsers is list) &&
+             (!('lastActive' in data) || data.lastActive is timestamp);
+    }
+
+    function isValidLike(data) {
+      return data.keys().hasAll(['userId', 'targetId', 'type', 'timestamp']) &&
+             data.userId == request.auth.uid &&
+             data.type in ['left', 'right'];
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['senderId', 'receiverId', 'text', 'timestamp', 'chatId']) &&
+             data.senderId == request.auth.uid &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 1000;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data);
+    }
+
+    match /likes/{likeId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || resource.data.targetId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidLike(request.resource.data);
+    }
+
+    match /chats/{chatId} {
+      allow read: if isAuthenticated() && chatId.contains(request.auth.uid);
+      allow create: if isAuthenticated() && chatId.contains(request.auth.uid);
+      allow update: if isAuthenticated() && chatId.contains(request.auth.uid) && 
+                    (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['typing', 'exists']));
+      
+      match /messages/{messageId} {
+        allow read: if isAuthenticated() && chatId.contains(request.auth.uid);
+        allow create: if isAuthenticated() && chatId.contains(request.auth.uid) && isValidMessage(request.resource.data);
+      }
+    }
+  }
+}
