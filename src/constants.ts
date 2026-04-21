@@ -105,15 +105,7 @@ export const TRANSLATIONS = {
     compatible: 'Compatible',
     aiSafetyGuard: 'AI Safety Monitor',
     analyzing: 'Getting to know you...',
-    notSpecified: 'Not specified',
-    phoneLogin: 'Login with Phone Number',
-    phoneNumber: 'Phone Number (e.g. +91...)',
-    sendOtp: 'Send OTP',
-    verifyOtp: 'Verify OTP',
-    enterOtp: 'Enter 6-digit verification code',
-    invalidPhone: 'Please enter a valid phone number',
-    invalidOtp: 'Invalid OTP. Please try again.',
-    otpSent: 'OTP shared with your phone'
+    notSpecified: 'Not specified'
   },
   hi: {
     appName: 'इश्कीफाई (Ishqify)',
@@ -157,14 +149,6 @@ export const TRANSLATIONS = {
     compatible: 'संगत',
     aiSafetyGuard: 'AI सुरक्षा मॉनिटर',
     analyzing: 'आपको जान रहे हैं...',
-    notSpecified: 'निर्दिष्ट नहीं है',
-    phoneLogin: 'फोन नंबर से लॉगिन करें',
-    phoneNumber: 'फोन नंबर (उदाहरण +91...)',
-    sendOtp: 'ओटीपी भेजें',
-    verifyOtp: 'ओटीपी सत्यापित करें',
-    enterOtp: '6 अंकों का सत्यापन कोड दर्ज करें',
-    invalidPhone: 'कृपया एक मान्य फोन नंबर दर्ज करें',
-    invalidOtp: 'अमान्य ओटीपी। कृपया पुनः प्रयास करें।',
-    otpSent: 'आपके फोन पर ओटीपी भेजा गया'
+    notSpecified: 'निर्दिष्ट नहीं है'
   }
 };

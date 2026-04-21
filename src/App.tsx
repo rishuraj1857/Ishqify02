@@ -36,8 +36,7 @@ import {
   Coins,
   CreditCard,
   ThumbsUp,
-  ThumbsDown,
-  Phone
+  ThumbsDown
 } from 'lucide-react';
 import { Language, UserProfile, CompatibilityResult, RedFlagResult } from './types';
 import { QUESTIONS, TRANSLATIONS } from './constants';
@@ -48,10 +47,7 @@ import {
   GoogleAuthProvider, 
   onAuthStateChanged, 
   signOut,
-  User as FirebaseUser,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
-  ConfirmationResult
+  User as FirebaseUser
 } from 'firebase/auth';
 import { 
   doc, 
@@ -108,11 +104,8 @@ export default function App() {
   const [lang, setLang] = useState<Language>('en');
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState<'landing' | 'phone-login' | 'otp-verify' | 'onboarding' | 'main'>('landing');
+  const [step, setStep] = useState<'landing' | 'onboarding' | 'main'>('landing');
   const [onboardingStep, setOnboardingStep] = useState(0);
-  const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile>({
     id: '',
@@ -333,48 +326,15 @@ export default function App() {
   }, []);
 
   const handleLogin = async () => {
+    setLoading(true);
+    setAuthError(null);
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       await signInWithPopup(auth, provider);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login error:", error);
-    }
-  };
-
-  const handlePhoneSubmit = async () => {
-    if (!phone.trim()) {
-      setAuthError(t.invalidPhone);
-      return;
-    }
-    setLoading(true);
-    setAuthError(null);
-    try {
-      const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible'
-      });
-      const result = await signInWithPhoneNumber(auth, phone, verifier);
-      setConfirmationResult(result);
-      setStep('otp-verify');
-      alert(t.otpSent);
-    } catch (error: any) {
-      console.error("Phone login error:", error);
       setAuthError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleOtpVerify = async () => {
-    if (!otp.trim() || !confirmationResult) return;
-    setLoading(true);
-    setAuthError(null);
-    try {
-      await confirmationResult.confirm(otp);
-      // step will be updated by onAuthStateChanged
-    } catch (error: any) {
-      console.error("OTP verification error:", error);
-      setAuthError(t.invalidOtp);
-    } finally {
       setLoading(false);
     }
   };
@@ -692,108 +652,14 @@ export default function App() {
                 <h2 className="text-5xl font-bold text-gradient mb-2 tracking-tighter">{t.appName}</h2>
                 <p className="text-lg text-text font-medium mb-10 max-w-[280px] leading-tight">{t.tagline}</p>
                 
-                <div className="flex flex-col gap-3 w-full">
-                  <button 
-                    onClick={handleLogin}
-                    className="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all"
-                  >
-                    {t.getStarted}
-                    <ChevronRight size={20} />
-                  </button>
-                  <button 
-                    onClick={() => setStep('phone-login')}
-                    className="w-full bg-white text-text py-4 rounded-2xl font-bold text-lg border border-border flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-95 transition-all"
-                  >
-                    <Phone size={20} className="text-secondary" />
-                    {t.phoneLogin}
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {step === 'phone-login' && (
-              <motion.div 
-                key="phone-login"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex flex-col gap-6 py-8 px-2"
-              >
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-bold text-primary tracking-tighter">{t.phoneLogin}</h2>
-                  <p className="text-muted text-sm">Enter your phone number with country code.</p>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-muted uppercase tracking-widest mb-1">{t.phoneNumber}</label>
-                    <input 
-                      type="tel" 
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full p-4 rounded-xl border border-border focus:border-secondary outline-none transition-all text-lg font-mono"
-                      placeholder="+91 9876543210"
-                    />
-                  </div>
-                  {authError && <p className="text-sm text-red-500 font-medium">{authError}</p>}
-                  <button 
-                    onClick={handlePhoneSubmit}
-                    disabled={loading}
-                    className="w-full bg-primary text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
-                  >
-                    {loading ? <Loader2 className="animate-spin" /> : t.sendOtp}
-                  </button>
-                  <div id="recaptcha-container"></div>
-                  <button 
-                    onClick={() => setStep('landing')}
-                    className="w-full text-muted py-2 text-sm font-medium hover:text-primary transition-colors"
-                  >
-                    {t.back}
-                  </button>
-                </div>
-              </motion.div>
-            )}
-
-            {step === 'otp-verify' && (
-              <motion.div 
-                key="otp-verify"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="flex flex-col gap-6 py-8 px-2"
-              >
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-bold text-primary tracking-tighter">{t.verifyOtp}</h2>
-                  <p className="text-muted text-sm">{t.otpSent} to {phone}</p>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-muted uppercase tracking-widest mb-1">{t.enterOtp}</label>
-                    <input 
-                      type="text" 
-                      maxLength={6}
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value)}
-                      className="w-full p-4 rounded-xl border border-border focus:border-secondary outline-none transition-all text-2xl font-mono text-center tracking-[1em]"
-                      placeholder="000000"
-                    />
-                  </div>
-                  {authError && <p className="text-sm text-red-500 font-medium">{authError}</p>}
-                  <button 
-                    onClick={handleOtpVerify}
-                    disabled={loading}
-                    className="w-full bg-primary text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
-                  >
-                    {loading ? <Loader2 className="animate-spin" /> : t.verifyOtp}
-                  </button>
-                  <button 
-                    onClick={() => setStep('phone-login')}
-                    className="w-full text-muted py-2 text-sm font-medium hover:text-primary transition-colors"
-                  >
-                    Resend or Change Number
-                  </button>
-                </div>
+                <button 
+                  onClick={handleLogin}
+                  className="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all"
+                >
+                  {t.getStarted}
+                  <ChevronRight size={20} />
+                </button>
+                {authError && <p className="mt-4 text-sm text-red-500 font-medium bg-red-50 p-2 rounded-lg w-full">{authError}</p>}
               </motion.div>
             )}
 
